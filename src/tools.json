@@ -1,0 +1,255 @@
+[
+  {
+    "name": "grep",
+    "title": "搜索文本",
+    "description": "Search visible files for a regex and return matching lines and 1-based line numbers.\n\n        Set literal for an exact text search. Optionally filter by a file glob.\n        Respects workspace ignore files and searches files up to 1 MiB.\n        ",
+    "inputSchema": {
+      "properties": {
+        "pattern": {
+          "title": "Pattern",
+          "type": "string"
+        },
+        "file_glob": {
+          "default": "",
+          "title": "File Glob",
+          "type": "string"
+        },
+        "literal": {
+          "default": false,
+          "title": "Literal",
+          "type": "boolean"
+        },
+        "limit": {
+          "default": 50,
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "title": "grepArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "glob",
+    "title": "查找文件",
+    "description": "Find workspace-relative file paths, such as src/**/*.py. Respects workspace ignore files.",
+    "inputSchema": {
+      "properties": {
+        "pattern": {
+          "title": "Pattern",
+          "type": "string"
+        },
+        "limit": {
+          "default": 100,
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "title": "globArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "read",
+    "title": "读取文本",
+    "description": "Read lines from a UTF-8 text file up to 1 MiB. Line numbers start at 1.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "start_line": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Start Line",
+          "type": "integer"
+        },
+        "limit": {
+          "default": 200,
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "readArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "write",
+    "title": "写入文本",
+    "description": "Create a UTF-8 file or overwrite its entire contents. Creates missing parent directories.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ],
+      "title": "writeArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "edit",
+    "title": "编辑文本",
+    "description": "Replace one exact occurrence of old_text in a UTF-8 file, preserving other content.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "old_text": {
+          "title": "Old Text",
+          "type": "string"
+        },
+        "new_text": {
+          "title": "New Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "old_text",
+        "new_text"
+      ],
+      "title": "editArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "read_image",
+    "title": "读取图片",
+    "description": "Return a workspace PNG, JPEG, WebP or GIF as image content. Limit: 8 MiB and 16 megapixels.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "read_imageArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "write_image",
+    "title": "写入图片",
+    "description": "Create or replace a PNG, JPEG, WebP or GIF with its raw base64 data. Limit: 8 MiB and 16 megapixels.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "data": {
+          "title": "Data",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "data"
+      ],
+      "title": "write_imageArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "exec_command",
+    "title": "执行命令",
+    "description": "Run a one-shot Linux /bin/sh command in an offline workspace sandbox.\n\n        Only the workspace is mounted from the host. workdir is relative to it.\n        Returns exit_code, combined stdout/stderr (first 64 KiB), truncated and timed_out.\n        ",
+    "inputSchema": {
+      "properties": {
+        "cmd": {
+          "title": "Cmd",
+          "type": "string"
+        },
+        "workdir": {
+          "default": ".",
+          "title": "Workdir",
+          "type": "string"
+        },
+        "timeout_seconds": {
+          "default": 30,
+          "maximum": 120,
+          "minimum": 1,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cmd"
+      ],
+      "title": "exec_commandArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
+  }
+]

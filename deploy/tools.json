@@ -1,0 +1,4 @@
+{
+  "allow_command_execution": true,
+  "disabled_tools": ["exec_command"]
+}

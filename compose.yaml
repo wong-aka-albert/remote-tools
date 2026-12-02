@@ -1,0 +1,58 @@
+name: remote-tools
+services:
+  remote-tools:
+    image: remote-tools:resident
+    build: .
+    restart: unless-stopped
+    init: true
+    user: "${MCP_UID:-1000}:${MCP_GID:-1000}"
+    cpus: 1
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 128
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp:./deploy/bubblewrap-seccomp.json
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=32m,mode=1777
+    ports:
+      - "127.0.0.1:${MCP_PORT:-8765}:${MCP_PORT:-8765}"
+    networks: [mcp]
+    volumes:
+      - type: bind
+        source: ${MCP_WORKSPACE:?Set MCP_WORKSPACE to an existing absolute workspace path}
+        target: ${MCP_WORKSPACE:?Set MCP_WORKSPACE to an existing absolute workspace path}
+        bind:
+          create_host_path: false
+          propagation: rprivate
+      - type: bind
+        source: ${MCP_CONFIG_DIR:-${HOME}/.config/remote-tools}
+        target: /run/remote-tools-config
+        read_only: true
+        bind:
+          create_host_path: false
+    command:
+      - --root
+      - ${MCP_WORKSPACE:?Set MCP_WORKSPACE to an existing absolute workspace path}
+      - --config
+      - /run/remote-tools-config/tools.json
+      - --port
+      - "${MCP_PORT:-8765}"
+      - --console-gateway
+      - "${MCP_GATEWAY:-172.30.76.1}"
+      - --allowed-host
+      - "${MCP_ALLOWED_HOST:-localhost:${MCP_PORT:-8765}}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+networks:
+  mcp:
+    internal: true
+    ipam:
+      config:
+        - subnet: "${MCP_SUBNET:-172.30.76.0/29}"
+          gateway: "${MCP_GATEWAY:-172.30.76.1}"

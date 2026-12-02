@@ -1,0 +1,10 @@
+/target/
+/.venv/
+__pycache__/
+.env
+.env.*
+!.env.example
+/compose.local.yaml
+/deploy/*.plist
+/Gemini MCP *记录.md
+.DS_Store
